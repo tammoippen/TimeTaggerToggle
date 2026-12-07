@@ -1,7 +1,8 @@
 APP_NAME   := TimeTaggerToggl
 CONFIG     ?= debug
 APP_BUNDLE := build/$(CONFIG)/$(APP_NAME).app
-SOURCES    := Package.swift Sources Tests
+ICON       := build/AppIcon.icns
+SOURCES    := Package.swift Sources Tests scripts
 # With only the Command Line Tools installed, SwiftPM does not find the
 # Swift Testing macro plugin on its own, so point the compiler to it.
 TEST_FLAGS := -Xswiftc -plugin-path -Xswiftc $(shell dirname $(shell xcrun -f swiftc))/../lib/swift/host/plugins/testing
@@ -35,16 +36,21 @@ test: ## Run unit tests
 test-integration: docker-up ## Run integration tests against the local server
 	TIMETAGGER_URL=$(TT_URL) TIMETAGGER_TOKEN="$(TT_TOKEN)" swift test $(TEST_FLAGS) --filter IntegrationTests
 
-app: build ## Assemble and ad-hoc sign the .app bundle in build/
+app: build $(ICON) ## Assemble and ad-hoc sign the .app bundle in build/
 	rm -rf $(APP_BUNDLE)
-	mkdir -p $(APP_BUNDLE)/Contents/MacOS
+	mkdir -p $(APP_BUNDLE)/Contents/MacOS $(APP_BUNDLE)/Contents/Resources
 	cp Resources/Info.plist $(APP_BUNDLE)/Contents/
+	cp $(ICON) $(APP_BUNDLE)/Contents/Resources/
 	cp "$$(swift build -c $(CONFIG) --show-bin-path)/$(APP_NAME)" $(APP_BUNDLE)/Contents/MacOS/
 	codesign --force --sign - $(APP_BUNDLE)
 
 run: app ## Build and (re)launch the app
 	-pkill -x $(APP_NAME)
 	open $(APP_BUNDLE)
+
+$(ICON): scripts/make-icon.swift
+	swift scripts/make-icon.swift build/AppIcon.iconset
+	iconutil -c icns -o $@ build/AppIcon.iconset
 
 release: ## Build the optimized app bundle into build/release/
 	$(MAKE) app CONFIG=release
