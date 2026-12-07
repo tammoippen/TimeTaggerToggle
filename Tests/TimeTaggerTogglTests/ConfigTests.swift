@@ -10,6 +10,14 @@ struct ConfigTests {
         #expect(Config.serverURL(in: defaults)?.absoluteString == "https://timetagger.app/")
     }
 
+    @Test func webAppIsBelowServerURL() {
+        defaults.set("http://localhost:8080/timetagger/", forKey: Config.serverURLKey)
+
+        #expect(
+            Config.webAppURL(in: defaults)?.absoluteString
+                == "http://localhost:8080/timetagger/app/")
+    }
+
     @Test func rejectsServerURLWithoutScheme() {
         defaults.set("localhost:8080/timetagger/", forKey: Config.serverURLKey)
 

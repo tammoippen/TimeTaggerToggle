@@ -14,6 +14,10 @@ enum Config {
         return url
     }
 
+    static func webAppURL(in defaults: UserDefaults = .standard) -> URL? {
+        serverURL(in: defaults)?.appending(path: "app/")
+    }
+
     static func client(from defaults: UserDefaults = .standard) throws -> TimeTaggerClient {
         guard let url = serverURL(in: defaults) else { throw ConfigError.invalidServerURL }
         let token =

@@ -22,11 +22,16 @@ struct MenuView: View {
             }
             Divider()
             HStack {
+                if let url = Config.webAppURL() {
+                    Link("Open TimeTagger", destination: url)
+                }
                 Spacer()
-                Button("Settings", systemImage: "gearshape") { state.showsSettings.toggle() }
-                Button("Quit", systemImage: "power") { NSApplication.shared.terminate(nil) }
+                Group {
+                    Button("Settings", systemImage: "gearshape") { state.showsSettings.toggle() }
+                    Button("Quit", systemImage: "power") { NSApplication.shared.terminate(nil) }
+                }
+                .labelStyle(.iconOnly)
             }
-            .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
         }
         .padding()
