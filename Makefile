@@ -40,7 +40,7 @@ app: build $(ICON) ## Assemble and ad-hoc sign the .app bundle in build/
 	rm -rf $(APP_BUNDLE)
 	mkdir -p $(APP_BUNDLE)/Contents/MacOS $(APP_BUNDLE)/Contents/Resources
 	cp Resources/Info.plist $(APP_BUNDLE)/Contents/
-	cp $(ICON) $(APP_BUNDLE)/Contents/Resources/
+	cp $(ICON) Resources/stopwatch.svg $(APP_BUNDLE)/Contents/Resources/
 	cp "$$(swift build -c $(CONFIG) --show-bin-path)/$(APP_NAME)" $(APP_BUNDLE)/Contents/MacOS/
 	codesign --force --sign - $(APP_BUNDLE)
 
