@@ -5,6 +5,7 @@ let package = Package(
     name: "TimeTaggerToggl",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "TimeTaggerToggl")
+        .executableTarget(name: "TimeTaggerToggl"),
+        .testTarget(name: "TimeTaggerTogglTests", dependencies: ["TimeTaggerToggl"]),
     ]
 )
