@@ -6,9 +6,8 @@ SOURCES    := Package.swift Sources Tests
 # Swift Testing macro plugin on its own, so point the compiler to it.
 TEST_FLAGS := -Xswiftc -plugin-path -Xswiftc $(shell dirname $(shell xcrun -f swiftc))/../lib/swift/host/plugins/testing
 
-# Local TimeTagger server for testing. The credentials hash is bcrypt for
-# user "test" with password "test". No volume, so
-# its data is gone after docker-down.
+# Local TimeTagger server for testing, without a volume (data is discarded on
+# docker-down). The credentials are user "test" with the bcrypt hash of "test".
 TT_NAME        := timetagger-dev
 TT_IMAGE       := ghcr.io/almarklein/timetagger:latest
 TT_URL         := http://localhost:8080/timetagger/
@@ -21,7 +20,8 @@ TT_TOKEN = $$(curl -fs $(TT_URL)api/v2/bootstrap_authentication \
 	| plutil -extract token raw -o - -)
 
 .DEFAULT_GOAL := help
-.PHONY: help build test app run format lint style clean docker-up docker-down docker-token
+.PHONY: help build test app run format lint style clean docker-up docker-down docker-token \
+	test-integration
 
 help: ## Show available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -31,6 +31,9 @@ build: ## Compile (CONFIG=debug|release)
 
 test: ## Run unit tests
 	swift test $(TEST_FLAGS)
+
+test-integration: docker-up ## Run integration tests against the local server
+	TIMETAGGER_URL=$(TT_URL) TIMETAGGER_TOKEN="$(TT_TOKEN)" swift test $(TEST_FLAGS) --filter IntegrationTests
 
 app: build ## Assemble and ad-hoc sign the .app bundle in build/
 	rm -rf $(APP_BUNDLE)
