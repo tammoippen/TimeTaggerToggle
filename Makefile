@@ -2,6 +2,10 @@ APP_NAME   := TimeTaggerToggl
 CONFIG     ?= debug
 APP_BUNDLE := build/$(CONFIG)/$(APP_NAME).app
 ICON       := build/AppIcon.icns
+# actool (Xcode 26+) compiles the Icon Composer icon with light and dark
+# variants for macOS 26+. Without it the app gets only the plain .icns.
+ACTOOL     := $(shell xcrun --find actool 2>/dev/null)
+ASSETS     := $(if $(ACTOOL),build/actool/Assets.car)
 SOURCES    := Package.swift Sources Tests scripts
 # With only the Command Line Tools installed, SwiftPM does not find the
 # Swift Testing macro plugin on its own, so point the compiler to it.
@@ -36,11 +40,12 @@ test: ## Run unit tests
 test-integration: docker-up ## Run integration tests against the local server
 	TIMETAGGER_URL=$(TT_URL) TIMETAGGER_TOKEN="$(TT_TOKEN)" swift test $(TEST_FLAGS) --filter IntegrationTests
 
-app: build $(ICON) ## Assemble and ad-hoc sign the .app bundle in build/
+app: build $(ICON) $(ASSETS) ## Assemble and ad-hoc sign the .app bundle in build/
 	rm -rf $(APP_BUNDLE)
 	mkdir -p $(APP_BUNDLE)/Contents/MacOS $(APP_BUNDLE)/Contents/Resources
 	cp Resources/Info.plist $(APP_BUNDLE)/Contents/
-	cp $(ICON) Resources/stopwatch.svg $(APP_BUNDLE)/Contents/Resources/
+	cp $(ICON) $(ASSETS) Resources/stopwatch.svg $(APP_BUNDLE)/Contents/Resources/
+	$(if $(ASSETS),plutil -insert CFBundleIconName -string AppIcon $(APP_BUNDLE)/Contents/Info.plist)
 	cp "$$(swift build -c $(CONFIG) --show-bin-path)/$(APP_NAME)" $(APP_BUNDLE)/Contents/MacOS/
 	codesign --force --sign - $(APP_BUNDLE)
 
@@ -52,7 +57,23 @@ $(ICON): scripts/make-icon.swift Resources/stopwatch.svg
 	swift scripts/make-icon.swift Resources/stopwatch.svg build/AppIcon.iconset
 	iconutil -c icns -o $@ build/AppIcon.iconset
 
-release: ## Build the optimized app bundle into build/release/
+build/AppIcon.icon/icon.json: Resources/icon.json Resources/stopwatch.svg
+	mkdir -p build/AppIcon.icon/Assets
+	# Icon Composer draws layers on a 1024 pt canvas: scale the 24 pt glyph up.
+	sed -e 's/width="24"/width="1024"/' -e 's/height="24"/height="1024"/' \
+		-e 's/viewBox="0 0 24 24"/viewBox="-4 -4 32 32"/' \
+		Resources/stopwatch.svg > build/AppIcon.icon/Assets/stopwatch.svg
+	cp Resources/icon.json $@
+
+build/actool/Assets.car: build/AppIcon.icon/icon.json
+	mkdir -p build/actool
+	$(ACTOOL) build/AppIcon.icon --compile build/actool --app-icon AppIcon --include-all-app-icons \
+		--platform macosx --target-device mac --minimum-deployment-target 26.0 \
+		--enable-on-demand-resources NO --development-region en \
+		--output-partial-info-plist build/actool/partial-info.plist
+
+release: ## Build the optimized app bundle into build/release/ (needs Xcode 26+)
+	@test -n "$(ACTOOL)" || { echo "error: release builds need actool from Xcode 26+ for the dark icon" >&2; exit 1; }
 	$(MAKE) app CONFIG=release
 
 format: ## Format sources in place

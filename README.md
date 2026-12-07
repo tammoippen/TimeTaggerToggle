@@ -11,6 +11,9 @@ A small macOS menu bar app for [TimeTagger](https://timetagger.app):
 
 - macOS 14 or later
 - Swift 6 toolchain; the Xcode Command Line Tools are enough (`xcode-select --install`)
+- Xcode 26 or later (installed, not opened), only for `make release`: its `actool`
+  compiles the icon's dark variant for macOS 26+. Without it, `make app CONFIG=release`
+  builds the same app with only the plain icon.
 - Docker, only for the local test server
 
 ## Install
@@ -37,7 +40,7 @@ Run `make` to list all targets:
 | `make run`              | build the debug app bundle and (re)launch it          |
 | `make test`             | unit tests                                            |
 | `make test-integration` | integration tests against the local Docker server     |
-| `make release`          | optimized, ad-hoc signed app in `build/release/`      |
+| `make release`          | optimized, ad-hoc signed app in `build/release/` (needs Xcode 26+) |
 | `make format`           | format sources with `swift format`                    |
 | `make lint`             | check formatting and style rules, fails on findings   |
 | `make style`            | `format`, then `lint`                                 |
