@@ -8,8 +8,22 @@ struct TimeTaggerTogglApp: App {
         MenuBarExtra {
             MenuView(state: state)
         } label: {
-            Image(systemName: "stopwatch")
+            MenuBarLabel(state: state)
         }
         .menuBarExtraStyle(.window)
+    }
+}
+
+/// Stopwatch icon, followed by the elapsed time while a record is running.
+struct MenuBarLabel: View {
+    let state: AppState
+
+    var body: some View {
+        if let elapsed = state.elapsed {
+            Image(systemName: "stopwatch.fill")
+            Text(elapsed)
+        } else {
+            Image(systemName: "stopwatch")
+        }
     }
 }

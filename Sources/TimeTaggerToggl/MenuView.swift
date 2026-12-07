@@ -3,14 +3,24 @@ import SwiftUI
 
 /// Content of the popover that opens from the menu bar icon.
 struct MenuView: View {
-    let state: AppState
+    @Bindable var state: AppState
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if state.showsSettings {
-                SettingsView { state.showsSettings = false }
-                Divider()
+                SettingsView {
+                    state.showsSettings = false
+                    Task { await state.refresh() }
+                }
+            } else if let record = state.running {
+                runningRecord(record)
+            } else {
+                startForm
             }
+            if let error = state.errorMessage {
+                Text(error).font(.caption).foregroundStyle(.red)
+            }
+            Divider()
             HStack {
                 Spacer()
                 Button("Settings", systemImage: "gearshape") { state.showsSettings.toggle() }
@@ -21,5 +31,28 @@ struct MenuView: View {
         }
         .padding()
         .frame(width: 320)
+        .task { await state.refresh() }
+    }
+
+    private func runningRecord(_ record: Record) -> some View {
+        HStack {
+            VStack(alignment: .leading) {
+                Text(record.ds.flatMap { $0.isEmpty ? nil : $0 } ?? "No description")
+                    .lineLimit(2)
+                Text(state.elapsed ?? "")
+                    .font(.title2.monospacedDigit())
+            }
+            Spacer()
+            Button("Stop") { Task { await state.stop() } }
+        }
+    }
+
+    private var startForm: some View {
+        HStack {
+            TextField("What are you working on? #tag", text: $state.description)
+                .textFieldStyle(.roundedBorder)
+                .onSubmit { Task { await state.start() } }
+            Button("Start") { Task { await state.start() } }
+        }
     }
 }
