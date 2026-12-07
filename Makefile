@@ -57,12 +57,9 @@ $(ICON): scripts/make-icon.swift Resources/stopwatch.svg
 	swift scripts/make-icon.swift Resources/stopwatch.svg build/AppIcon.iconset
 	iconutil -c icns -o $@ build/AppIcon.iconset
 
-build/AppIcon.icon/icon.json: Resources/icon.json Resources/stopwatch.svg
+build/AppIcon.icon/icon.json: Resources/icon.json Resources/stopwatch.svg scripts/make-icon.swift
 	mkdir -p build/AppIcon.icon/Assets
-	# Icon Composer draws layers on a 1024 pt canvas: scale the 24 pt glyph up.
-	sed -e 's/width="24"/width="1024"/' -e 's/height="24"/height="1024"/' \
-		-e 's/viewBox="0 0 24 24"/viewBox="-4 -4 32 32"/' \
-		Resources/stopwatch.svg > build/AppIcon.icon/Assets/stopwatch.svg
+	swift scripts/make-icon.swift Resources/stopwatch.svg build/AppIcon.icon/Assets/stopwatch.png
 	cp Resources/icon.json $@
 
 build/actool/Assets.car: build/AppIcon.icon/icon.json

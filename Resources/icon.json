@@ -1,8 +1,10 @@
 {
-  "fill" : {
-    "automatic-gradient" : "srgb:0.31,0.60,0.94,1.0"
-  },
   "fill-specializations" : [
+    {
+      "value" : {
+        "automatic-gradient" : "srgb:0.31,0.60,0.94,1.0"
+      }
+    },
     {
       "appearance" : "dark",
       "value" : "system-dark"
@@ -12,10 +14,12 @@
     {
       "layers" : [
         {
-          "fill" : {
-            "solid" : "srgb:0.17,0.18,0.21,1.0"
-          },
           "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.17,0.18,0.21,1.0"
+              }
+            },
             {
               "appearance" : "dark",
               "value" : {
@@ -23,7 +27,7 @@
               }
             }
           ],
-          "image-name" : "stopwatch.svg",
+          "image-name" : "stopwatch.png",
           "name" : "stopwatch"
         }
       ]
