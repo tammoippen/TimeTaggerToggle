@@ -1,0 +1,58 @@
+# TimeTaggerToggl
+
+A small macOS menu bar app for [TimeTagger](https://timetagger.app):
+
+- start a recording (with `#tags` in the description) and stop it
+- see the elapsed time in the menu bar, plus the description in the popover
+- open the TimeTagger web app
+- configure the server URL and API token
+
+## Requirements
+
+- macOS 14 or later
+- Swift 6 toolchain; the Xcode Command Line Tools are enough (`xcode-select --install`)
+- Docker, only for the local test server
+
+## Install
+
+```sh
+make release
+cp -R build/release/TimeTaggerToggl.app /Applications/
+open /Applications/TimeTaggerToggl.app
+```
+
+Click the stopwatch in the menu bar, open the settings (gear icon) and enter:
+
+- **Server URL**: `https://timetagger.app/`, or for a self-hosted server usually
+  `https://your-host/timetagger/`
+- **API token**: from the web app's *Account* page
+
+## Development
+
+Run `make` to list all targets:
+
+| Target                  | What it does                                          |
+| ----------------------- | ----------------------------------------------------- |
+| `make build`            | compile (`CONFIG=release` for an optimized build)     |
+| `make run`              | build the debug app bundle and (re)launch it          |
+| `make test`             | unit tests                                            |
+| `make test-integration` | integration tests against the local Docker server     |
+| `make release`          | optimized, ad-hoc signed app in `build/release/`      |
+| `make format`           | format sources with `swift format`                    |
+| `make lint`             | check formatting and style rules, fails on findings   |
+| `make style`            | `format`, then `lint`                                 |
+| `make docker-up`        | start TimeTagger on `http://localhost:8080/timetagger/` (login `test` / `test`) |
+| `make docker-token`     | print an API token for that server                    |
+| `make docker-down`      | stop the server; its data is discarded                |
+
+To try the app against the local server, run `make docker-up run`, then set the
+server URL to `http://localhost:8080/timetagger/` and paste the output of
+`make docker-token` as the token.
+
+## Notes
+
+- The settings are stored in UserDefaults (`local.timetaggertoggl`), so the API
+  token sits unencrypted in `~/Library/Preferences/`.
+- The code avoids SwiftUI's `@State`: in current SDKs it is a macro whose plugin
+  ships only with Xcode. For the same reason, `make test` points the compiler to
+  the Swift Testing macro plugin explicitly.
