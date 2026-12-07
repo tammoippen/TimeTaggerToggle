@@ -6,8 +6,22 @@ SOURCES    := Package.swift Sources Tests
 # Swift Testing macro plugin on its own, so point the compiler to it.
 TEST_FLAGS := -Xswiftc -plugin-path -Xswiftc $(shell dirname $(shell xcrun -f swiftc))/../lib/swift/host/plugins/testing
 
+# Local TimeTagger server for testing. The credentials hash is bcrypt for
+# user "test" with password "test". No volume, so
+# its data is gone after docker-down.
+TT_NAME        := timetagger-dev
+TT_IMAGE       := ghcr.io/almarklein/timetagger:latest
+TT_URL         := http://localhost:8080/timetagger/
+TT_CREDENTIALS := test:$$2b$$08$$m75n3HDI//oa.qqg76ccweTdSAcYYQshTUbYQ2VSz4u2iIWs0nLcm
+# Log in with username/password for a web token, then exchange it for an API token.
+TT_TOKEN = $$(curl -fs $(TT_URL)api/v2/bootstrap_authentication \
+	-d "$$(echo '{"method":"usernamepassword","username":"test","password":"test"}' | base64)" \
+	| plutil -extract token raw -o - - \
+	| xargs -I{} curl -fs -H 'authtoken: {}' $(TT_URL)api/v2/apitoken \
+	| plutil -extract token raw -o - -)
+
 .DEFAULT_GOAL := help
-.PHONY: help build test app run format lint style clean
+.PHONY: help build test app run format lint style clean docker-up docker-down docker-token
 
 help: ## Show available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -36,6 +50,18 @@ lint: ## Check formatting and style rules (fails on findings)
 	swift format lint --strict --recursive $(SOURCES)
 
 style: format lint ## Format, then lint what formatting cannot fix
+
+docker-up: ## Start a local TimeTagger server (login: test / test)
+	@docker inspect $(TT_NAME) >/dev/null 2>&1 || docker run -d --rm --name $(TT_NAME) -p 8080:80 \
+		-e TIMETAGGER_BIND=0.0.0.0:80 -e TIMETAGGER_CREDENTIALS='$(TT_CREDENTIALS)' $(TT_IMAGE) >/dev/null
+	@curl -fs --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null $(TT_URL)status
+	@echo "TimeTagger runs at $(TT_URL)"
+
+docker-down: ## Stop the local server and discard its data
+	docker stop $(TT_NAME)
+
+docker-token: docker-up ## Print an API token for the local server
+	@echo $(TT_TOKEN)
 
 clean: ## Remove build artifacts
 	swift package clean
