@@ -20,7 +20,7 @@ TT_TOKEN = $$(curl -fs $(TT_URL)api/v2/bootstrap_authentication \
 	| plutil -extract token raw -o - -)
 
 .DEFAULT_GOAL := help
-.PHONY: help build test app run format lint style clean docker-up docker-down docker-token \
+.PHONY: help build test app run release format lint style clean docker-up docker-down docker-token \
 	test-integration
 
 help: ## Show available targets
@@ -45,6 +45,9 @@ app: build ## Assemble and ad-hoc sign the .app bundle in build/
 run: app ## Build and (re)launch the app
 	-pkill -x $(APP_NAME)
 	open $(APP_BUNDLE)
+
+release: ## Build the optimized app bundle into build/release/
+	$(MAKE) app CONFIG=release
 
 format: ## Format sources in place
 	swift format format --in-place --recursive $(SOURCES)
