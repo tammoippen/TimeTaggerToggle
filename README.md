@@ -56,3 +56,8 @@ server URL to `http://localhost:8080/timetagger/` and paste the output of
 - The code avoids SwiftUI's `@State`: in current SDKs it is a macro whose plugin
   ships only with Xcode. For the same reason, `make test` points the compiler to
   the Swift Testing macro plugin explicitly.
+
+## Credits
+
+The app icon uses the "stopwatch" icon from [Tabler Icons](https://tabler.io/icons)
+by Paweł Kuna, MIT License (see `Resources/LICENSE-tabler-icons`).

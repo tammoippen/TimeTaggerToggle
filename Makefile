@@ -48,8 +48,8 @@ run: app ## Build and (re)launch the app
 	-pkill -x $(APP_NAME)
 	open $(APP_BUNDLE)
 
-$(ICON): scripts/make-icon.swift
-	swift scripts/make-icon.swift build/AppIcon.iconset
+$(ICON): scripts/make-icon.swift Resources/stopwatch.svg
+	swift scripts/make-icon.swift Resources/stopwatch.svg build/AppIcon.iconset
 	iconutil -c icns -o $@ build/AppIcon.iconset
 
 release: ## Build the optimized app bundle into build/release/
