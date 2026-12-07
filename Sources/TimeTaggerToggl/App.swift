@@ -11,6 +11,8 @@ struct TimeTaggerTogglApp: App {
             MenuBarLabel(state: state)
         }
         .menuBarExtraStyle(.window)
+        // Without this the window grows with its content but never shrinks back.
+        .windowResizability(.contentSize)
     }
 }
 
