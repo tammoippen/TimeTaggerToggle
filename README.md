@@ -57,7 +57,17 @@ server URL to `http://localhost:8080/timetagger/` and paste the output of
   ships only with Xcode. For the same reason, `make test` points the compiler to
   the Swift Testing macro plugin explicitly.
 
-## Credits
+## AI disclaimer
 
-The app icon uses the "stopwatch" icon from [Tabler Icons](https://tabler.io/icons)
-by Paweł Kuna, MIT License (see `Resources/LICENSE-tabler-icons`).
+Most of the code in this repository was written by an AI coding assistant
+([Claude Code](https://claude.com/claude-code)) under the direction of the
+maintainer, and checked with the unit and integration tests in this repository.
+Review it before you rely on it; like the rest of the project, it comes without
+any warranty.
+
+## License
+
+[MIT](LICENSE)
+
+The app icon and menu bar icon use the "stopwatch" icon from [Tabler Icons](https://tabler.io/icons)
+by Paweł Kuna, also under the MIT License (see `Resources/LICENSE-tabler-icons`).
