@@ -1,5 +1,6 @@
 # Publishes a GitHub release with the zipped app for every pushed tag v*,
-# e.g. v1.0.0 for version 1.0.0.
+# e.g. v1.0.0 for version 1.0.0. A release created on GitHub pushes its tag
+# too, and gets the zip added.
 name: Release
 
 on:
@@ -22,6 +23,15 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release create "$GITHUB_REF_NAME" "build/TimeTaggerToggle-${GITHUB_REF_NAME#v}.zip"
-          --notes-file .github/release-notes.md --generate-notes
+        run: |
+          tag="$GITHUB_REF_NAME"
+          zip="build/TimeTaggerToggle-${tag#v}.zip"
+          if notes=$(gh release view "$tag" --json body --jq .body 2>/dev/null); then
+            # The install steps go before the notes written on GitHub. The zip is
+            # uploaded first, so a rerun after a failed upload adds them only once.
+            gh release upload "$tag" "$zip" --clobber
+            printf '%s\n\n%s\n' "$(cat .github/release-notes.md)" "$notes" |
+              gh release edit "$tag" --notes-file -
+          else
+            gh release create "$tag" "$zip" --notes-file .github/release-notes.md --generate-notes
+          fi
