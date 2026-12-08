@@ -33,9 +33,30 @@ struct MenuBarLabel: View {
     }()
 
     var body: some View {
-        Image(nsImage: Self.icon)
-        if let elapsed = state.elapsed {
-            Text(elapsed)
+        Image(nsImage: state.elapsed.map(Self.icon(with:)) ?? Self.icon)
+    }
+
+    /// The icon followed by `text` in one template image. The menu bar ignores
+    /// the font of a label's `Text`, and with proportional digits the item
+    /// would change its width every second.
+    private static func icon(with text: String) -> NSImage {
+        let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        let textSize = text.size(withAttributes: [.font: font])
+        let spacing = 2.0
+        let size = NSSize(
+            width: icon.size.width + spacing + textSize.width.rounded(.up),
+            height: max(icon.size.height, textSize.height))
+        let iconOrigin = NSPoint(x: 0, y: (size.height - icon.size.height) / 2)
+        // One point above center puts the digits level with those of the clock.
+        let textOrigin = NSPoint(
+            x: icon.size.width + spacing, y: (size.height - textSize.height) / 2 + 1)
+        let image = NSImage(size: size, flipped: false) { _ in
+            icon.draw(in: NSRect(origin: iconOrigin, size: icon.size))
+            text.draw(at: textOrigin, withAttributes: [.font: font])
+            return true
         }
+        image.isTemplate = true
+        image.accessibilityDescription = text
+        return image
     }
 }
