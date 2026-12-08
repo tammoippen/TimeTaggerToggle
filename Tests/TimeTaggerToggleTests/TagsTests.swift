@@ -1,6 +1,6 @@
 import Testing
 
-@testable import TimeTaggerToggl
+@testable import TimeTaggerToggle
 
 struct TagsTests {
     @Test(arguments: [

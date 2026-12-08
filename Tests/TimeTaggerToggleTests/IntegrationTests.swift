@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import TimeTaggerToggl
+@testable import TimeTaggerToggle
 
 /// Set up by `make test-integration`, which starts a server in Docker.
 private let serverClient: TimeTaggerClient? = {

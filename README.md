@@ -1,4 +1,4 @@
-# TimeTaggerToggl
+# TimeTaggerToggle
 
 A small macOS menu bar app for [TimeTagger](https://timetagger.app):
 
@@ -21,8 +21,8 @@ A small macOS menu bar app for [TimeTagger](https://timetagger.app):
 
 ```sh
 make release
-cp -R build/release/TimeTaggerToggl.app /Applications/
-open /Applications/TimeTaggerToggl.app
+cp -R build/release/TimeTaggerToggle.app /Applications/
+open /Applications/TimeTaggerToggle.app
 ```
 
 Click the stopwatch in the menu bar, open the settings (gear icon) and enter:
