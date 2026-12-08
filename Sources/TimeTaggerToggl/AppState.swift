@@ -11,8 +11,22 @@ import Observation
 final class AppState {
     private(set) var running: Record?
     private(set) var errorMessage: String?
+    /// Tags of recent records, most recently used first, for suggestions.
+    private(set) var recentTags: [String] = []
     private var now = Date.now
-    var description = ""
+    var description = "" {
+        didSet {
+            let picked = Tags.suggestions(for: oldValue, from: recentTags)
+                .contains { Tags.complete(oldValue, with: $0) == description }
+            if picked {
+                pickedSuggestion = true
+                // Reset once the current key press or click is handled.
+                Task { pickedSuggestion = false }
+            }
+        }
+    }
+    /// Whether the current event picked a tag suggestion.
+    @ObservationIgnored private var pickedSuggestion = false
     var showsSettings = false
 
     init() {
@@ -27,8 +41,28 @@ final class AppState {
         return Duration.seconds(seconds).formatted(.time(pattern: .hourMinuteSecond))
     }
 
+    /// Suggestions to complete the tag at the end of `description`.
+    var tagSuggestions: [String] {
+        Tags.suggestions(for: description, from: recentTags)
+    }
+
     func refresh() async {
         await perform { running = try await $0.runningRecord() }
+    }
+
+    /// Loads the tags of the last 90 days, a compromise between finding
+    /// rarely used tags and downloading every record each time.
+    func loadRecentTags() async {
+        let start = Date.now.addingTimeInterval(-90 * 24 * 60 * 60)
+        await perform { recentTags = Tags.recent(in: try await $0.records(from: start, to: .now)) }
+    }
+
+    /// Starts a record on Return in the description field. Return on a
+    /// highlighted suggestion submits the field as well, in the same event,
+    /// but should only complete the tag.
+    func submit() {
+        guard !pickedSuggestion else { return }
+        Task { await start() }
     }
 
     func start() async {

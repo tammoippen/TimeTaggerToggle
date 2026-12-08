@@ -36,7 +36,10 @@ struct MenuView: View {
         }
         .padding()
         .frame(width: 320)
-        .task { await state.refresh() }
+        .task {
+            await state.refresh()
+            await state.loadRecentTags()
+        }
     }
 
     private func runningRecord(_ record: Record) -> some View {
@@ -56,7 +59,10 @@ struct MenuView: View {
         HStack {
             TextField("What are you working on? #tag", text: $state.description)
                 .textFieldStyle(.roundedBorder)
-                .onSubmit { Task { await state.start() } }
+                .textInputSuggestions(state.tagSuggestions, id: \.self) { tag in
+                    Text(tag).textInputCompletion(Tags.complete(state.description, with: tag))
+                }
+                .onSubmit { state.submit() }
             Button("Start") { Task { await state.start() } }
         }
     }

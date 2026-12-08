@@ -2,7 +2,8 @@
 
 A small macOS menu bar app for [TimeTagger](https://timetagger.app):
 
-- start a recording (with `#tags` in the description) and stop it
+- start a recording (with `#tags` in the description) and stop it; typing `#`
+  suggests tags used in the last 90 days
 - see the elapsed time in the menu bar, plus the description in the popover
 - open the TimeTagger web app
 - configure the server URL and API token
