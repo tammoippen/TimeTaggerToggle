@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "TimeTaggerToggl",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v15)],
     targets: [
         .executableTarget(name: "TimeTaggerToggl"),
         .testTarget(name: "TimeTaggerTogglTests", dependencies: ["TimeTaggerToggl"]),

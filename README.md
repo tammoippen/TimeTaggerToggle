@@ -9,7 +9,7 @@ A small macOS menu bar app for [TimeTagger](https://timetagger.app):
 
 ## Requirements
 
-- macOS 14 or later
+- macOS 15 or later
 - Swift 6 toolchain; the Xcode Command Line Tools are enough (`xcode-select --install`)
 - Xcode 26 or later (installed, not opened), only for `make release`: its `actool`
   compiles the icon's dark variant for macOS 26+. Without it, `make app CONFIG=release`
