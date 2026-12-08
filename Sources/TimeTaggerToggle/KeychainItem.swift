@@ -9,7 +9,7 @@ struct KeychainItem {
 
     /// The TimeTagger API token, filed under the app's bundle identifier.
     static let apiToken = KeychainItem(
-        service: Bundle.main.bundleIdentifier ?? "local.timetaggertoggl", account: "apiToken")
+        service: Bundle.main.bundleIdentifier ?? "io.tammo.timetaggertoggle", account: "apiToken")
 
     func read() throws -> String? {
         var query = query

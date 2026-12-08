@@ -55,7 +55,7 @@ server URL to `http://localhost:8080/timetagger/` and paste the output of
 
 ## Notes
 
-- The API token is stored in the login keychain (item `local.timetaggertoggl`),
+- The API token is stored in the login keychain (item `io.tammo.timetaggertoggle`),
   the server URL in UserDefaults. The keychain lets only the build that saved the
   token read it without asking, so after every update or rebuild macOS asks once
   for your login password; choose *Always Allow*. Only signing with an
