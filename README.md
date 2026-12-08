@@ -19,6 +19,12 @@ A small macOS menu bar app for [TimeTagger](https://timetagger.app):
 
 ## Install
 
+Download the zip from the [latest release](../../releases/latest) and follow
+the steps in its notes: the app is not notarized, so macOS blocks it until you
+allow it once per version.
+
+Or build it yourself:
+
 ```sh
 make release
 cp -R build/release/TimeTaggerToggle.app /Applications/
@@ -42,6 +48,7 @@ Run `make` to list all targets:
 | `make test`             | unit tests                                            |
 | `make test-integration` | integration tests against the local Docker server     |
 | `make release`          | optimized, ad-hoc signed app in `build/release/` (needs Xcode 26+) |
+| `make dist`             | `release`, zipped as `build/TimeTaggerToggle-<version>.zip` (`VERSION=x.y.z`) |
 | `make format`           | format sources with `swift format`                    |
 | `make lint`             | check formatting and style rules, fails on findings   |
 | `make style`            | `format`, then `lint`                                 |
@@ -52,6 +59,20 @@ Run `make` to list all targets:
 To try the app against the local server, run `make docker-up run`, then set the
 server URL to `http://localhost:8080/timetagger/` and paste the output of
 `make docker-token` as the token.
+
+## Release
+
+Push a tag with the version, for example:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The [release workflow](.github/workflows/release.yml) then runs the unit tests and
+`make dist VERSION=1.0.0` on GitHub, and creates the release with the zip. Its notes
+are [the install steps](.github/release-notes.md), followed by the changes since the
+last release.
 
 ## Notes
 
