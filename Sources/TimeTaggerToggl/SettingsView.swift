@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Edits the server URL and API token; changes are saved as you type.
+/// Edits the server URL, saved as you type, and the API token, saved by `done`.
 struct SettingsView: View {
     @AppStorage(Config.serverURLKey) private var serverURL = Config.defaultServerURL
-    @AppStorage(Config.apiTokenKey) private var apiToken = ""
+    @Binding var token: String
     let done: () -> Void
 
     var body: some View {
@@ -14,8 +14,8 @@ struct SettingsView: View {
                 .font(.caption).foregroundStyle(.secondary)
 
             Text("API token").font(.headline)
-            SecureField("Paste token", text: $apiToken)
-            Text("Find it in the web app under Account.")
+            SecureField("Paste token", text: $token)
+            Text("Find it in the web app under Account. Saved in your keychain.")
                 .font(.caption).foregroundStyle(.secondary)
 
             HStack {

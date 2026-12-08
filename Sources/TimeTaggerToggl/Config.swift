@@ -1,9 +1,11 @@
 import Foundation
 
 /// User settings, stored in UserDefaults and edited in `SettingsView`.
+/// The API token is kept in the keychain instead, see `KeychainItem`.
 enum Config {
     static let serverURLKey = "serverURL"
-    static let apiTokenKey = "apiToken"
+    /// Where earlier versions kept the API token; it is moved to the keychain.
+    static let legacyAPITokenKey = "apiToken"
     static let defaultServerURL = "https://timetagger.app/"
 
     static func serverURL(in defaults: UserDefaults = .standard) -> URL? {
@@ -18,11 +20,11 @@ enum Config {
         serverURL(in: defaults)?.appending(path: "app/")
     }
 
-    static func client(from defaults: UserDefaults = .standard) throws -> TimeTaggerClient {
+    static func client(token: String, in defaults: UserDefaults = .standard) throws
+        -> TimeTaggerClient
+    {
         guard let url = serverURL(in: defaults) else { throw ConfigError.invalidServerURL }
-        let token =
-            defaults.string(forKey: apiTokenKey)?
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let token = token.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !token.isEmpty else { throw ConfigError.missingToken }
         return TimeTaggerClient(baseURL: url, token: token)
     }

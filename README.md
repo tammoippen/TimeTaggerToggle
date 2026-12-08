@@ -55,8 +55,12 @@ server URL to `http://localhost:8080/timetagger/` and paste the output of
 
 ## Notes
 
-- The settings are stored in UserDefaults (`local.timetaggertoggl`), so the API
-  token sits unencrypted in `~/Library/Preferences/`.
+- The API token is stored in the login keychain (item `local.timetaggertoggl`),
+  the server URL in UserDefaults. The keychain lets only the build that saved the
+  token read it without asking, so after every update or rebuild macOS asks once
+  for your login password; choose *Always Allow*. Only signing with an
+  Apple-issued certificate avoids that: without a Team ID the keychain ties the
+  item to the binary's hash, so a self-signed certificate does not help.
 - The code avoids SwiftUI's `@State`: in current SDKs it is a macro whose plugin
   ships only with Xcode. For the same reason, `make test` points the compiler to
   the Swift Testing macro plugin explicitly.
