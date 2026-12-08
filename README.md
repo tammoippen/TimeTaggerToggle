@@ -1,6 +1,6 @@
 # TimeTaggerToggle
 
-A small macOS menu bar app for [TimeTagger](https://timetagger.app):
+A small macOS menu bar app for [TimeTagger](https://timetagger.app) ([github](https://github.com/almarklein/timetagger)):
 
 - start a recording (with `#tags` in the description) and stop it; typing `#`
   suggests tags used in the last 90 days
