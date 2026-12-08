@@ -74,6 +74,10 @@ The [release workflow](.github/workflows/release.yml) then runs the unit tests a
 are [the install steps](.github/release-notes.md), followed by the changes since the
 last release.
 
+Or create the release on GitHub, in the web UI or with `gh release create v1.0.0`;
+that pushes the tag too. The workflow then adds the zip to it and puts the install
+steps before the notes written there. The zip appears about a minute later.
+
 ## Notes
 
 - The API token is stored in the login keychain (item `io.tammo.timetaggertoggle`),
