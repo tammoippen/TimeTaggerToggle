@@ -8,9 +8,8 @@ struct MenuView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if state.showsSettings {
-                SettingsView {
-                    state.showsSettings = false
-                    Task { await state.refresh() }
+                SettingsView(token: $state.tokenDraft) {
+                    Task { await state.closeSettings() }
                 }
             } else if let record = state.running {
                 runningRecord(record)
@@ -27,7 +26,13 @@ struct MenuView: View {
                 }
                 Spacer()
                 Group {
-                    Button("Settings", systemImage: "gearshape") { state.showsSettings.toggle() }
+                    Button("Settings", systemImage: "gearshape") {
+                        if state.showsSettings {
+                            Task { await state.closeSettings() }
+                        } else {
+                            state.openSettings()
+                        }
+                    }
                     Button("Quit", systemImage: "power") { NSApplication.shared.terminate(nil) }
                 }
                 .labelStyle(.iconOnly)

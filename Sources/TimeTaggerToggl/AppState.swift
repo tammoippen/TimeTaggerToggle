@@ -27,9 +27,15 @@ final class AppState {
     }
     /// Whether the current event picked a tag suggestion.
     @ObservationIgnored private var pickedSuggestion = false
-    var showsSettings = false
+    private(set) var showsSettings = false
+    /// The token field of the settings, saved when they close.
+    var tokenDraft = ""
+    /// The API token. Read from the keychain only at launch: a build with
+    /// another signature makes every read ask for the login password.
+    @ObservationIgnored private var token = ""
 
     init() {
+        loadToken()
         Task { await poll() }
         Task { await tick() }
     }
@@ -83,6 +89,49 @@ final class AppState {
         }
     }
 
+    func openSettings() {
+        tokenDraft = token
+        showsSettings = true
+    }
+
+    /// Saves a changed token to the keychain (an empty one deletes it) and
+    /// checks the new settings. Keeps the settings open if saving fails.
+    func closeSettings() async {
+        let draft = tokenDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        if draft != token {
+            do {
+                if draft.isEmpty {
+                    try KeychainItem.apiToken.delete()
+                } else {
+                    try KeychainItem.apiToken.save(draft)
+                }
+                token = draft
+            } catch {
+                errorMessage = error.localizedDescription
+                return
+            }
+        }
+        showsSettings = false
+        await refresh()
+    }
+
+    /// Reads the token, after moving one that earlier versions kept in
+    /// UserDefaults into the keychain.
+    private func loadToken() {
+        let defaults = UserDefaults.standard
+        do {
+            if let legacy = defaults.string(forKey: Config.legacyAPITokenKey) {
+                if !legacy.isEmpty {
+                    try KeychainItem.apiToken.save(legacy)
+                }
+                defaults.removeObject(forKey: Config.legacyAPITokenKey)
+            }
+            token = try KeychainItem.apiToken.read() ?? ""
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     /// Picks up records started or stopped elsewhere, e.g. in the web app.
     private func poll() async {
         while true {
@@ -102,7 +151,7 @@ final class AppState {
 
     private func perform(_ action: (TimeTaggerClient) async throws -> Void) async {
         do {
-            try await action(Config.client())
+            try await action(Config.client(token: token))
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
