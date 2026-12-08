@@ -11,17 +11,23 @@ struct TimeTaggerClient: Sendable {
 
     /// The most recently started running record, if any.
     func runningRecord(now: Date = .now) async throws -> Record? {
-        let until = Int(now.timeIntervalSince1970) + 1
-        let request = request(
-            "records",
-            query: [
-                URLQueryItem(name: "timerange", value: "0-\(until)"),
-                URLQueryItem(name: "running", value: "true"),
-                // Deleted records are kept as hidden records.
-                URLQueryItem(name: "hidden", value: "false"),
-            ])
-        let response: RecordsResponse = try await send(request)
-        return response.records.max { $0.t1 < $1.t1 }
+        try await records(from: .distantPast, to: now, runningOnly: true).max { $0.t1 < $1.t1 }
+    }
+
+    /// The records that overlap the given time range.
+    func records(from: Date, to: Date, runningOnly: Bool = false) async throws -> [Record] {
+        let t1 = max(0, Int(from.timeIntervalSince1970))
+        let t2 = Int(to.timeIntervalSince1970) + 1
+        var query = [
+            URLQueryItem(name: "timerange", value: "\(t1)-\(t2)"),
+            // Deleted records are kept as hidden records.
+            URLQueryItem(name: "hidden", value: "false"),
+        ]
+        if runningOnly {
+            query.append(URLQueryItem(name: "running", value: "true"))
+        }
+        let response: RecordsResponse = try await send(request("records", query: query))
+        return response.records
     }
 
     /// Creates the record, or updates it if its key already exists.

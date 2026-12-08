@@ -23,6 +23,8 @@ struct IntegrationTests {
 
         try await client.put(record.stopped())
         #expect(try await client.runningRecord()?.key != record.key)
+        let recent = try await client.records(from: record.start, to: .now)
+        #expect(recent.contains { $0.key == record.key })
     }
 
     @Test func invalidTokenIsReported() async throws {
