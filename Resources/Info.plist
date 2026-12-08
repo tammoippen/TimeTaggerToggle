@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key>
-	<string>TimeTaggerToggl</string>
+	<string>TimeTaggerToggle</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.timetaggertoggl</string>
 	<key>CFBundleName</key>
-	<string>TimeTaggerToggl</string>
+	<string>TimeTaggerToggle</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

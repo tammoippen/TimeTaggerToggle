@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 @main
-struct TimeTaggerTogglApp: App {
+struct TimeTaggerToggleApp: App {
     let state = AppState()
 
     var body: some Scene {

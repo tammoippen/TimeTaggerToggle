@@ -1,4 +1,4 @@
-APP_NAME   := TimeTaggerToggl
+APP_NAME   := TimeTaggerToggle
 CONFIG     ?= debug
 APP_BUNDLE := build/$(CONFIG)/$(APP_NAME).app
 ICON       := build/AppIcon.icns

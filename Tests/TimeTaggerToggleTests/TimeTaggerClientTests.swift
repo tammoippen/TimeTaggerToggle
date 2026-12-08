@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import TimeTaggerToggl
+@testable import TimeTaggerToggle
 
 struct TimeTaggerClientTests {
     @Test(arguments: ["http://localhost:8080/timetagger/", "http://localhost:8080/timetagger"])

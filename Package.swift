@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "TimeTaggerToggl",
+    name: "TimeTaggerToggle",
     platforms: [.macOS(.v15)],
     targets: [
-        .executableTarget(name: "TimeTaggerToggl"),
-        .testTarget(name: "TimeTaggerTogglTests", dependencies: ["TimeTaggerToggl"]),
+        .executableTarget(name: "TimeTaggerToggle"),
+        .testTarget(name: "TimeTaggerToggleTests", dependencies: ["TimeTaggerToggle"]),
     ]
 )

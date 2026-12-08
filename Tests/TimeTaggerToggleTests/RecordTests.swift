@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import TimeTaggerToggl
+@testable import TimeTaggerToggle
 
 struct RecordTests {
     let startDate = Date(timeIntervalSince1970: 1_700_000_000)

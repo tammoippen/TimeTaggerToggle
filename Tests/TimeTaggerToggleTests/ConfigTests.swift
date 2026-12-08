@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import TimeTaggerToggl
+@testable import TimeTaggerToggle
 
 struct ConfigTests {
     let defaults = UserDefaults(suiteName: "ConfigTests-\(UUID())")!
