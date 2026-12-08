@@ -4,8 +4,6 @@ import Foundation
 /// The API token is kept in the keychain instead, see `KeychainItem`.
 enum Config {
     static let serverURLKey = "serverURL"
-    /// Where earlier versions kept the API token; it is moved to the keychain.
-    static let legacyAPITokenKey = "apiToken"
     static let defaultServerURL = "https://timetagger.app/"
 
     static func serverURL(in defaults: UserDefaults = .standard) -> URL? {

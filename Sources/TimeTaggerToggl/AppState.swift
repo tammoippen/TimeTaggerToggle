@@ -115,17 +115,8 @@ final class AppState {
         await refresh()
     }
 
-    /// Reads the token, after moving one that earlier versions kept in
-    /// UserDefaults into the keychain.
     private func loadToken() {
-        let defaults = UserDefaults.standard
         do {
-            if let legacy = defaults.string(forKey: Config.legacyAPITokenKey) {
-                if !legacy.isEmpty {
-                    try KeychainItem.apiToken.save(legacy)
-                }
-                defaults.removeObject(forKey: Config.legacyAPITokenKey)
-            }
             token = try KeychainItem.apiToken.read() ?? ""
         } catch {
             errorMessage = error.localizedDescription
